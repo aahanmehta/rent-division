@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Create a house · Rent Division{% endblock %}
+{% block content %}
+<h1>Create a house</h1>
+<form method="post" action="{{ url_for('create_house') }}" id="house-form">
+  <label for="name">House name</label>
+  <input type="text" id="name" name="name" value="{{ form.name }}" required autocomplete="off">
+
+  <label for="total_rent">Total monthly rent</label>
+  <input type="text" id="total_rent" name="total_rent" inputmode="decimal"
+         value="{{ form.total_rent }}" placeholder="e.g. 3000" required>
+
+  <label>Rooms</label>
+  <p class="hint">Every roommate needs their own room. Extra rooms become shared space.</p>
+  <div data-list="rooms">
+    {% for r in form.rooms %}
+    <div class="row">
+      <input type="text" name="rooms" value="{{ r }}" placeholder="Room name" autocomplete="off">
+      <button type="button" class="btn secondary remove" aria-label="Remove room">&times;</button>
+    </div>
+    {% endfor %}
+  </div>
+  <button type="button" class="btn secondary" data-add="rooms">Add room</button>
+
+  <label>Roommates</label>
+  <div data-list="people">
+    {% for p in form.people %}
+    <div class="row">
+      <input type="text" name="people" value="{{ p }}" placeholder="Roommate name" autocomplete="off">
+      <button type="button" class="btn secondary remove" aria-label="Remove roommate">&times;</button>
+    </div>
+    {% endfor %}
+  </div>
+  <button type="button" class="btn secondary" data-add="people">Add roommate</button>
+
+  <label>Pricing rule</label>
+  {% for rule in RULES %}
+  <div class="choice">
+    <input type="radio" id="rule-{{ rule }}" name="rule" value="{{ rule }}"
+           {% if form.rule == rule %}checked{% endif %}>
+    <label for="rule-{{ rule }}" class="inline">{{ RULE_LABELS[rule] }}
+      <span class="hint">{{ RULE_BLURBS[rule] }}</span></label>
+  </div>
+  {% endfor %}
+
+  <p class="actions"><button type="submit" class="btn">Create house</button></p>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='house_form.js') }}"></script>{% endblock %}

@@ -1,0 +1,112 @@
+:root {
+  --fg: #1a1a1a;
+  --muted: #666;
+  --line: #ddd;
+  --accent: #1f5fbf;
+  --ok: #1e7d3a;
+  --bad: #b3261e;
+  --bg: #fff;
+}
+* { box-sizing: border-box; }
+html {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--fg);
+  background: var(--bg);
+}
+body { margin: 0; }
+header.site { padding: .9rem 1.25rem; border-bottom: 1px solid var(--line); }
+header.site a { color: inherit; text-decoration: none; font-weight: 600; }
+main { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1.25rem 6rem; }
+
+h1 { font-size: 1.6rem; margin: 0 0 .5rem; line-height: 1.25; }
+h2 { font-size: 1.15rem; margin: 2rem 0 .5rem; }
+p { margin: .5rem 0 1rem; }
+p.lede { font-size: 1.05rem; color: var(--muted); }
+a { color: var(--accent); }
+
+table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.total td { font-weight: 600; border-top: 2px solid var(--fg); border-bottom: none; }
+
+.btn {
+  display: inline-block; font: inherit; padding: .55rem 1rem; border-radius: 6px;
+  border: 1px solid var(--accent); background: var(--accent); color: #fff;
+  cursor: pointer; text-decoration: none; line-height: 1.3;
+}
+.btn.secondary { background: transparent; color: var(--accent); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.remove { padding: .4rem .7rem; }
+
+label { display: block; font-weight: 600; margin: 1.1rem 0 .3rem; }
+label.inline { display: inline; font-weight: 500; margin: 0; }
+input[type=text], input[type=number] {
+  font: inherit; font-size: 16px; padding: .5rem .6rem;
+  border: 1px solid #bbb; border-radius: 6px; width: 100%; background: #fff; color: var(--fg);
+}
+input[readonly] { color: var(--muted); }
+.hint { color: var(--muted); font-size: .9rem; display: block; }
+.choice { margin: .4rem 0; }
+.choice input { margin-right: .4rem; }
+.choice .hint { margin-left: 1.5rem; }
+.actions { margin-top: 1.5rem; }
+.inline-form { margin: .75rem 0; }
+.inline-form .hint { margin-top: .3rem; }
+
+.error {
+  background: #fdecea; border: 1px solid #f3b5b0; color: var(--bad);
+  padding: .75rem 1rem; border-radius: 6px; margin: 0 0 1.25rem;
+}
+.ok { color: var(--ok); }
+.bad { color: var(--bad); }
+.muted { color: var(--muted); }
+
+.row { display: flex; gap: .5rem; margin-bottom: .5rem; align-items: center; }
+.row input { flex: 1; }
+.link-box { display: flex; gap: .4rem; }
+.link-box input { flex: 1; font-size: .85rem; min-width: 0; }
+
+dl.summary { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1rem; margin: 1rem 0; }
+dl.summary dt { color: var(--muted); }
+dl.summary dd { margin: 0; }
+dl.summary.big dd { font-size: 1.3rem; font-weight: 600; }
+
+/* Bid page: one room per block, large inputs, sticky total bar. */
+.bid-row { margin-bottom: 1rem; }
+.bid-row label { margin: 0 0 .25rem; }
+.bid-row input { font-size: 1.15rem; padding: .65rem .7rem; }
+.totals {
+  position: sticky; bottom: 0; background: var(--bg);
+  border-top: 1px solid var(--line); padding: .75rem 0;
+  display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: center;
+}
+.totals .btn { margin-left: auto; }
+#total { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 480px) {
+  main { padding: 1rem 1rem 6rem; }
+  th, td { padding: .45rem .4rem; }
+  .totals { gap: .35rem .75rem; }
+  .totals .btn { width: 100%; margin-left: 0; }
+}
+
+/* Results: segmented toggle between the two pricing rules. */
+.rule-toggle { display: inline-flex; margin: 1rem 0 .5rem; border: 1px solid var(--accent); border-radius: 6px; overflow: hidden; }
+.rule-toggle button {
+  font: inherit; padding: .45rem .9rem; border: 0; background: transparent;
+  color: var(--accent); cursor: pointer; border-left: 1px solid var(--accent); line-height: 1.3;
+}
+.rule-toggle button:first-child { border-left: 0; }
+.rule-toggle button.active { background: var(--accent); color: #fff; }
+
+#results-panel[data-show="maximin"] .col-lexislack,
+#results-panel[data-show="lexislack"] .col-maximin { display: none; }
+
+.notice {
+  background: #fff7e6; border: 1px solid #e6c97a; color: #7a5a10;
+  padding: .75rem 1rem; border-radius: 6px; margin: 0 0 1.25rem;
+}
+.scroll-x { overflow-x: auto; }

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ house.name }} · your bids{% endblock %}
+{% block content %}
+{% include "_bid_header.html" %}
+<p>What is a fair rent for each room? For any room you'd least want, think about what it's worth as shared space.</p>
+
+<form method="post" action="{{ url_for('submit_bids', token=participant.token) }}"
+      id="bid-form" data-floor="{{ house.floor }}">
+  <div class="bid-rows">
+  {% for room, value in rows %}
+    <div class="bid-row">
+      <label for="bid-{{ room.id }}">{{ room.name }}</label>
+      <input type="hidden" name="room_ids" value="{{ room.id }}">
+      <input type="number" id="bid-{{ room.id }}" name="values" value="{{ value }}"
+             min="0" step="0.01" inputmode="decimal" placeholder="0" required>
+    </div>
+  {% endfor %}
+  </div>
+
+  <div class="totals">
+    <div><span class="muted">Total</span> <strong id="total">$0</strong></div>
+    <div id="remaining" class="bad">{{ house.floor|money }} more to reach the minimum</div>
+    <button type="submit" class="btn" id="submit">Submit bids</button>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='bid.js') }}"></script>{% endblock %}

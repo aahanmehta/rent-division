@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ house.name }} · results{% endblock %}
+{% block content %}
+<h1>{{ house.name }}</h1>
+
+{% if not shown %}
+<p class="lede">No results yet. The house creator hasn't computed the split.</p>
+{% else %}
+{% set primary = results[shown[0]] %}
+<p class="lede">Total rent {{ house.total_rent|money }}, {{ house.m }} people, {{ house.n }} rooms.</p>
+
+{% if shown|length > 1 %}
+<div class="rule-toggle" role="group" aria-label="Which pricing rule to show">
+  {% for rule in shown %}
+  <button type="button" data-show="{{ rule }}">{{ RULE_LABELS[rule] }}</button>
+  {% endfor %}
+  <button type="button" data-show="both">Both</button>
+</div>
+{% endif %}
+
+<div id="results-panel" data-default="{{ house.rule }}">
+<div class="scroll-x">
+<table>
+  <thead>
+    <tr>
+      <th>Person</th>
+      {% if shown|length == 1 or same_assignment %}
+        <th>Room</th>
+      {% else %}
+        {% for rule in shown %}<th class="col-{{ rule }}">{{ RULE_LABELS[rule] }} room</th>{% endfor %}
+      {% endif %}
+      {% for rule in shown %}
+      <th class="num col-{{ rule }}">{% if shown|length == 2 %}{{ RULE_LABELS[rule] }} rent{% else %}Rent{% endif %}</th>
+      {% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+  {% for person in primary.people %}
+    <tr>
+      <td>{{ person }}</td>
+      {% if shown|length == 1 or same_assignment %}
+        <td>{{ primary.assignment[person] }}</td>
+      {% else %}
+        {% for rule in shown %}<td class="col-{{ rule }}">{{ results[rule].assignment[person] }}</td>{% endfor %}
+      {% endif %}
+      {% for rule in shown %}{% set rent = results[rule].prices[results[rule].assignment[person]] %}
+        <td class="num col-{{ rule }}">{{ rent|money }}{% if rent < -CENT_TOL %} <span class="hint">(paid by the others)</span>{% endif %}</td>
+      {% endfor %}
+    </tr>
+  {% endfor %}
+    <tr class="total">
+      <td>Total</td>
+      {% if shown|length == 1 or same_assignment %}
+        <td></td>
+      {% else %}
+        {% for rule in shown %}<td class="col-{{ rule }}"></td>{% endfor %}
+      {% endif %}
+      {% for rule in shown %}<td class="num col-{{ rule }}">{{ results[rule].rent_sum|money }}</td>{% endfor %}
+    </tr>
+  </tbody>
+</table>
+</div>
+
+{% if shown|length == 1 or same_assignment %}
+  {% if primary.leftover %}
+  <p><strong>Common space (no rent):</strong> {{ primary.leftover|join(', ') }}</p>
+  {% endif %}
+{% else %}
+  {% for rule in shown %}{% if results[rule].leftover %}
+  <p class="col-{{ rule }}"><strong>Common space (no rent) under {{ RULE_LABELS[rule] }}:</strong> {{ results[rule].leftover|join(', ') }}</p>
+  {% endif %}{% endfor %}
+{% endif %}
+
+<h2>How the rents were chosen</h2>
+{% for rule in shown %}
+<p class="col-{{ rule }}"><strong>{{ RULE_LABELS[rule] }}{% if rule == house.rule %} (this house's rule){% endif %}.</strong>
+  {{ RULE_BLURBS[rule] }}
+  {{ slack_note(results[rule].min_slack) }}</p>
+{% endfor %}
+</div>
+<p class="hint">Envy-free means nobody would rather have someone else's room at that person's rent. Negative rents are legitimate: a room nobody wants much can carry a negative price that the others cover.</p>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='rule_toggle.js') }}"></script>{% endblock %}

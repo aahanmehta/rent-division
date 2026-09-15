@@ -1,0 +1,90 @@
+# Rent Division
+
+Spliddit-style envy-free rent splitting for roommates, with spare rooms.
+
+One person creates a **house** (rooms, roommates, total rent). Every roommate
+gets a private link where they say what each room is worth to them. Nobody sees
+anyone else's bids. Once everyone has submitted, the creator computes the split:
+each person gets a room and a rent, and nobody would rather have someone else's
+room at someone else's rent. Extra rooms become common space with no rent.
+
+The math lives in `rent_division.py` (unchanged solver). The web app wraps it.
+
+## Run it
+
+Python 3.11 or newer.
+
+```sh
+# with uv
+uv venv --python 3.11 .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+
+# or with plain pip
+python3.11 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+
+# start the server
+.venv/bin/uvicorn app.main:app --reload
+```
+
+Open <http://127.0.0.1:8000>. Data is stored in `rent_division.db` next to this
+file; set `RENT_DIVISION_DB` to another SQLAlchemy URL to change that.
+
+Tests:
+
+```sh
+.venv/bin/pytest
+```
+
+## Pages
+
+| Page | Who | What |
+|---|---|---|
+| `/` | anyone | landing page |
+| `/new` | creator | create a house |
+| `/h/{admin_token}` | creator | private links for every roommate, compute, switch rule, reopen |
+| `/b/{token}` | one roommate | submit or edit bids; after solving, their own room and rent |
+| `/r/{admin_token}` | the house | rooms and rents only, never bids, with a rule toggle |
+
+The results link contains the admin token, as specified, so anyone who has it
+can also reopen bidding from the admin page.
+
+## Switching between the two rules
+
+Computing runs **both** rules and stores both results, so the comparison is
+always available without recomputing. On the results page a toggle switches
+between Maximin, Lexislack, and both side by side; the choice is remembered in
+the browser. On the admin page the creator can change the house's rule at any
+time, before or after computing. That rule decides which rents each roommate
+sees on their own page and which view the results page opens on.
+
+If one rule fails to solve, the other is still stored and the admin page says
+which one is missing and offers a retry.
+
+## How the math works
+
+Each roommate submits a bid for every room: what that room is worth to them per
+month. Bids must be zero or more and add up to at least the **bid floor**,
+`k + 0.8 · (n − m) · k / m` for rent `k`, `m` people and `n` rooms. That is the
+rent itself plus each spare room valued at 80% of an average room, since spare
+rooms still add value as shared space. The floor is a minimum rather than an
+exact total because envy comparisons depend only on the differences between a
+person's own bids; the total just needs to be on the same scale as the rent so
+that utilities are comparable across people, and forcing an exact sum would
+make people understate rooms they genuinely value. **Step 1** then finds the
+assignment of people to rooms that maximizes the sum of the winners' bids (a
+maximum-weight matching). The `n − m` rooms nobody is assigned become common
+space: they carry no rent and sit outside every envy comparison.
+
+**Step 2** prices the occupied rooms. Among all price vectors that sum to the
+rent and leave nobody envious (each person's bid-minus-rent for their own room
+is at least what they would get from anyone else's room), two rules pick a
+point. **Maximin**, Spliddit's rule (Gal, Mash, Procaccia and Zick, 2017),
+maximizes the utility of the worst-off person. **Lexislack**, the robust rule
+(Peters, Procaccia and Zhu, NeurIPS 2022), maximizes the smallest pairwise
+slack, then the next smallest, and so on, so the split survives the largest
+possible change in anyone's bids. Both are linear programs; lexislack solves a
+few hundred small ones for a typical house. The result page reports the
+minimum slack as the amount by which any one person's bids could shift
+without creating envy. Negative rents are legitimate: an unpopular room can be
+priced below zero, with the others covering the difference.

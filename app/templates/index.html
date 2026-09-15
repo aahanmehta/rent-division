@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Split the rent without envy</h1>
+<p class="lede">
+  One person creates a house and lists the rooms and roommates. Each roommate
+  gets a private link and says what each room is worth to them. The app then
+  assigns rooms and prices so that nobody would rather have someone else's
+  room at someone else's price. Bids stay private; only the final rooms and
+  rents are shared.
+</p>
+<p><a class="btn" href="{{ url_for('new_house') }}">Create a house</a></p>
+{% endblock %}
