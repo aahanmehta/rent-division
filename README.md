@@ -91,12 +91,29 @@ priced below zero, with the others covering the difference.
 
 ## Deploying
 
-The app is deployed on [Render](https://render.com) from `render.yaml`. The
-SQLite database lives on a mounted persistent disk at `/var/data` rather than
-inside the container, so it survives deploys and restarts; `RENT_DIVISION_DB`
-points at it. A disk requires a paid instance type — Render's free tier has no
-persistent storage, so a free deploy would lose every house on each restart.
+Deployed on [Render](https://render.com) from `render.yaml`, with Postgres
+hosted on [Neon](https://neon.tech). Both are free tiers, which is why state
+lives in Postgres rather than SQLite: Render's free instances have no
+persistent disk, so a SQLite file would be wiped on every deploy and restart.
+Free instances also sleep after ~15 minutes idle, so the first request after a
+quiet spell takes ~30 seconds.
+
+Set `RENT_DIVISION_DB` in the Render dashboard to the Neon connection string;
+it is marked `sync: false` so it is never committed. `app.db.normalize_url`
+rewrites `postgres://` and `postgresql://` to `postgresql+psycopg://`, since
+SQLAlchemy otherwise resolves those to psycopg2, which is not installed.
+Connections use `pool_pre_ping` because Neon drops idle connections when it
+scales to zero.
 
 `--proxy-headers` matters: the private roommate links are built from the
 incoming request, and without it Render's TLS proxy would produce `http://`
 links.
+
+Locally, SQLite is still the default and needs no setup. To run the suite
+against Postgres the way production runs:
+
+```sh
+brew install postgresql@16 && brew services start postgresql@16
+createdb rentdiv_test
+TEST_DATABASE_URL="postgresql://$(whoami)@localhost:5432/rentdiv_test" .venv/bin/pytest
+```

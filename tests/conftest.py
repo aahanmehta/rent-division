@@ -1,3 +1,4 @@
+import os
 import re
 
 import pytest
@@ -10,7 +11,16 @@ from app.models import House, Participant, Result
 
 @pytest.fixture
 def client(tmp_path):
-    db.configure(f"sqlite:///{tmp_path / 'test.db'}")
+    """A client on a scratch database.
+
+    Defaults to a throwaway SQLite file. Set TEST_DATABASE_URL to a Postgres
+    connection string to run the identical suite against the backend used in
+    production; tables are dropped and rebuilt per test for isolation.
+    """
+    url = os.environ.get("TEST_DATABASE_URL")
+    db.configure(url or f"sqlite:///{tmp_path / 'test.db'}")
+    if url:
+        db.Base.metadata.drop_all(db.engine)
     db.init_db()
     with TestClient(app) as c:
         yield c

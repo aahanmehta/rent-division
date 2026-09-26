@@ -2,7 +2,7 @@ services:
   - type: web
     name: rent-division
     runtime: python
-    plan: starter          # disks require a paid instance; free has no persistent storage
+    plan: free            # free tier has no persistent disk: state lives in Postgres
     region: oregon
     buildCommand: pip install -r requirements.txt
     startCommand: >
@@ -15,10 +15,6 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: "3.11.9"
-      # the database lives on the mounted disk, not in the container
+      # Neon connection string. Set in the Render dashboard, never committed.
       - key: RENT_DIVISION_DB
-        value: sqlite:////var/data/rent_division.db
-    disk:
-      name: rent-data
-      mountPath: /var/data
-      sizeGB: 1
+        sync: false
