@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: rent-division
+    runtime: python
+    plan: starter          # disks require a paid instance; free has no persistent storage
+    region: oregon
+    buildCommand: pip install -r requirements.txt
+    startCommand: >
+      uvicorn app.main:app
+      --host 0.0.0.0
+      --port $PORT
+      --proxy-headers
+      --forwarded-allow-ips '*'
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      # the database lives on the mounted disk, not in the container
+      - key: RENT_DIVISION_DB
+        value: sqlite:////var/data/rent_division.db
+    disk:
+      name: rent-data
+      mountPath: /var/data
+      sizeGB: 1

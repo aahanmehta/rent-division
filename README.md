@@ -88,3 +88,15 @@ few hundred small ones for a typical house. The result page reports the
 minimum slack as the amount by which any one person's bids could shift
 without creating envy. Negative rents are legitimate: an unpopular room can be
 priced below zero, with the others covering the difference.
+
+## Deploying
+
+The app is deployed on [Render](https://render.com) from `render.yaml`. The
+SQLite database lives on a mounted persistent disk at `/var/data` rather than
+inside the container, so it survives deploys and restarts; `RENT_DIVISION_DB`
+points at it. A disk requires a paid instance type — Render's free tier has no
+persistent storage, so a free deploy would lose every house on each restart.
+
+`--proxy-headers` matters: the private roommate links are built from the
+incoming request, and without it Render's TLS proxy would produce `http://`
+links.
