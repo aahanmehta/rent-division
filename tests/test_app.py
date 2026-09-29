@@ -263,3 +263,10 @@ def test_how_it_works_is_linked_from_results(client):
         submit(client, tokens[name], vals)
     solve(client, admin)
     assert "/how-it-works" in client.get(f"/r/{admin}").text
+
+
+def test_how_it_works_is_linked_exactly_once_per_page(client):
+    for path in ("/", "/how-it-works"):
+        html = client.get(path).text
+        body = html.split("<body>", 1)[1]
+        assert body.count(">How it works<") == 1, f"{path} links it twice"
