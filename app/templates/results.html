@@ -78,7 +78,7 @@
   {{ slack_note(results[rule].min_slack) }}</p>
 {% endfor %}
 </div>
-<p class="hint">Envy-free means nobody would rather have someone else's room at that person's rent. Negative rents are legitimate: a room nobody wants much can carry a negative price that the others cover.</p>
+<p class="hint">Envy-free means nobody would rather have someone else's room at that person's rent. Negative rents are legitimate: a room nobody wants much can carry a negative price that the others cover. <a href="{{ url_for('how_it_works') }}">How this was computed</a>.</p>
 {% endif %}
 {% endblock %}
 {% block scripts %}<script src="{{ url_for('static', path='rule_toggle.js') }}"></script>{% endblock %}

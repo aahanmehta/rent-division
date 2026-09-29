@@ -245,3 +245,21 @@ def test_rule_switch_works_before_any_bids(client):
     html = client.get(f"/h/{admin}").text
     assert re.search(r"Lexislack\s*<span class=\"ok\">· in use</span>", html)
     assert not re.search(r"Maximin\s*<span class=\"ok\">· in use</span>", html)
+
+
+def test_how_it_works_page_documents_the_rules(client):
+    html = client.get("/how-it-works").text
+    # The bid floor is the formula people trip over, so it must be stated.
+    assert "bid floor = k + 0.8" in html
+    for rule in ("Maximin", "Lexislack"):
+        assert rule in html
+    # Reachable from the landing page and from every page's footer.
+    assert "/how-it-works" in client.get("/").text
+
+
+def test_how_it_works_is_linked_from_results(client):
+    admin, tokens = paper_house(client)
+    for name, vals in PAPER_BIDS.items():
+        submit(client, tokens[name], vals)
+    solve(client, admin)
+    assert "/how-it-works" in client.get(f"/r/{admin}").text

@@ -12,6 +12,7 @@
     {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
     {% block content %}{% endblock %}
   </main>
+  <footer class="site"><a href="{{ url_for('how_it_works') }}">How it works</a></footer>
   {% block scripts %}{% endblock %}
 </body>
 </html>
