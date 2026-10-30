@@ -60,7 +60,7 @@ def solve_house(
         missing = [p.name for p in house.participants if p.submitted_at is None]
         return _admin(
             request, house, 400,
-            "Every roommate has to submit bids before you can compute. "
+            "Every roommate has to submit their values before you can compute. "
             f"Still waiting on: {', '.join(missing)}.",
         )
 

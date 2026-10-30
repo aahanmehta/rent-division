@@ -10,7 +10,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db import Base
 from rent_division import FACTOR, bid_floor
 
-RULES = ("maximin", "lexislack")
+RULES = ("lexislack", "maximin")
+DEFAULT_RULE = "lexislack"
 STATUS_OPEN = "open"
 STATUS_SOLVED = "solved"
 
@@ -30,8 +31,10 @@ class House(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(200))
     total_rent: Mapped[float] = mapped_column(Float)
+    # Unused: kept so existing databases need no migration. Every house uses
+    # the current FACTOR (see floor below).
     factor: Mapped[float] = mapped_column(Float, default=FACTOR)
-    rule: Mapped[str] = mapped_column(String(20), default="maximin")
+    rule: Mapped[str] = mapped_column(String(20), default=DEFAULT_RULE)
     admin_token: Mapped[str] = mapped_column(String(64), unique=True, default=new_token)
     status: Mapped[str] = mapped_column(String(20), default=STATUS_OPEN)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
@@ -57,7 +60,7 @@ class House(Base):
 
     @property
     def floor(self) -> float:
-        return bid_floor(self.total_rent, self.m, self.n, self.factor)
+        return bid_floor(self.total_rent, self.m, self.n)
 
     @property
     def average_room_rent(self) -> float:

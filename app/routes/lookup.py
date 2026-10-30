@@ -17,5 +17,5 @@ def house_by_admin_token(db: Session, token: str) -> House:
 def participant_by_token(db: Session, token: str) -> Participant:
     p = db.scalar(select(Participant).where(Participant.token == token))
     if p is None:
-        raise HTTPException(404, "No bidding link matches that address.")
+        raise HTTPException(404, "No roommate link matches that address.")
     return p

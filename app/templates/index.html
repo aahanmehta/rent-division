@@ -1,14 +1,99 @@
 {% extends "base.html" %}
-{% block footer %}{% endblock %}
+{% block main_class %} class="wide"{% endblock %}
 {% block content %}
-<h1>Split the rent without envy</h1>
-<p class="lede">
-  One person creates a house and lists the rooms and roommates. Each roommate
-  gets a private link and says what each room is worth to them. The app then
-  assigns rooms and prices so that nobody would rather have someone else's
-  room at someone else's price. Bids stay private; only the final rooms and
-  rents are shared.
-</p>
-<p><a class="btn" href="{{ url_for('new_house') }}">Create a house</a></p>
-<p class="hint"><a href="{{ url_for('how_it_works') }}">How it works</a> &mdash; the formulas, the workflow, and why the split is fair.</p>
+<section class="hero">
+  <div>
+    <p class="eyebrow">Fair rent splitting</p>
+    <h1>Split the rent <em>by what rooms are worth to you.</em></h1>
+    <p class="lede">
+      Each roommate privately writes down what every room is worth to them per
+      month. Rent Division gives everyone a room and a rent so that nobody
+      would rather have someone else's room at someone else's price. Just
+      write down your true values.
+    </p>
+    <div class="hero-actions">
+      <a class="btn lg" href="{{ url_for('new_house') }}">Create a house</a>
+      <span class="hint">Free, and nobody needs an account.</span>
+    </div>
+  </div>
+
+  {# Real output: the How it works example, priced with Lexislack. #}
+  <figure class="demo" aria-label="An example split">
+    <div class="demo-card">
+      <div class="demo-head">
+        <div>
+          <p class="demo-name">Maple Street</p>
+          <p class="demo-total">$3,000 a month, 3 rooms</p>
+        </div>
+        <span class="badge ok dot">Envy-free</span>
+      </div>
+      <ul class="demo-rows">
+        <li>
+          <span class="avatar" aria-hidden="true">A</span>
+          <span class="demo-who">Alice<small>Big bedroom</small></span>
+          <span class="demo-amt">$1,200<small>/mo</small></span>
+        </li>
+        <li>
+          <span class="avatar gold" aria-hidden="true">B</span>
+          <span class="demo-who">Bob<small>Middle room</small></span>
+          <span class="demo-amt">$1,025<small>/mo</small></span>
+        </li>
+        <li>
+          <span class="avatar plum" aria-hidden="true">C</span>
+          <span class="demo-who">Charlie<small>Box room</small></span>
+          <span class="demo-amt">$775<small>/mo</small></span>
+        </li>
+      </ul>
+      <p class="demo-foot">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        Nobody saw anyone else's numbers.
+      </p>
+    </div>
+  </figure>
+</section>
+
+<section>
+  <div class="section-head">
+    <h2>Three steps to a fair split</h2>
+    <p>One person sets it up. Everyone else just follows their link.</p>
+  </div>
+  <ol class="step-cards">
+    <li>
+      <span class="step-num">1</span>
+      <h3>Set up the house</h3>
+      <p>Add the rooms, the roommates and the total rent. Each roommate gets a private link.</p>
+    </li>
+    <li>
+      <span class="step-num">2</span>
+      <h3>Everyone values the rooms</h3>
+      <p>Each roommate writes down what every room is worth to them per month. Nobody sees anyone else's numbers.</p>
+    </li>
+    <li>
+      <span class="step-num">3</span>
+      <h3>Get rooms and rents</h3>
+      <p>Everyone gets a room and a rent, and nobody would rather swap with anyone else.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="features">
+  <div>
+    <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7 2.5 13a2.5 2.5 0 0 0 5 0zM19 7l-2.5 6a2.5 2.5 0 0 0 5 0z"/></svg></span>
+    <h3>Fair by your true values</h3>
+    <p>Fairness is judged with each person's own values, never someone else's opinion of what a room is worth.</p>
+  </div>
+  <div>
+    <span class="icon plum" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+    <h3>Rough numbers are fine</h3>
+    <p>Rents are set as far from envy as they can be, so the split holds up even if your values are a little off.</p>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div>
+    <h2>Ready to settle who gets the big room?</h2>
+    <p>Add your rooms and roommates, then send everyone their link.</p>
+  </div>
+  <a class="btn light lg" href="{{ url_for('new_house') }}">Create a house</a>
+</section>
 {% endblock %}

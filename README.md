@@ -8,7 +8,7 @@ anyone else's bids. Once everyone has submitted, the creator computes the split:
 each person gets a room and a rent, and nobody would rather have someone else's
 room at someone else's rent. Extra rooms become common space with no rent.
 
-The math lives in `rent_division.py` (unchanged solver). The web app wraps it.
+The math lives in `rent_division.py`. The web app wraps it.
 
 ## Run it
 
@@ -53,10 +53,11 @@ can also reopen bidding from the admin page.
 
 Computing runs **both** rules and stores both results, so the comparison is
 always available without recomputing. On the results page a toggle switches
-between Maximin, Lexislack, and both side by side; the choice is remembered in
-the browser. On the admin page the creator can change the house's rule at any
-time, before or after computing. That rule decides which rents each roommate
-sees on their own page and which view the results page opens on.
+between Lexislack, Maximin, and both side by side; the choice is remembered in
+the browser. New houses use Lexislack unless the creator picks Maximin. On the
+admin page the creator can change the house's rule at any time, before or after
+computing. That rule decides which rents each roommate sees on their own page
+and which view the results page opens on.
 
 If one rule fails to solve, the other is still stored and the admin page says
 which one is missing and offers a retry.
@@ -65,10 +66,14 @@ which one is missing and offers a retry.
 
 Each roommate submits a bid for every room: what that room is worth to them per
 month. Bids must be zero or more and add up to at least the **bid floor**,
-`k + 0.8 · (n − m) · k / m` for rent `k`, `m` people and `n` rooms. That is the
-rent itself plus each spare room valued at 80% of an average room, since spare
-rooms still add value as shared space. The floor is a minimum rather than an
-exact total because envy comparisons depend only on the differences between a
+`k + 0.5 · (n − m) · k / m` for rent `k`, `m` people and `n` rooms. That is the
+rent itself plus 50% of an average room for each spare room, so that a
+person's bids on the occupied rooms are likely to cover the rent and nobody
+ends up paying more for a room than they bid on it (likely, not guaranteed).
+Every house uses the current `FACTOR`; the `houses.factor` column is unused
+and kept only so existing databases need no migration. The floor is a minimum
+rather than an exact total because envy comparisons depend only on the
+differences between a
 person's own bids; the total just needs to be on the same scale as the rent so
 that utilities are comparable across people, and forcing an exact sum would
 make people understate rooms they genuinely value. **Step 1** then finds the

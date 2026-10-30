@@ -1,49 +1,76 @@
 {% extends "base.html" %}
 {% block title %}Create a house · Rent Division{% endblock %}
 {% block content %}
-<h1>Create a house</h1>
-<form method="post" action="{{ url_for('create_house') }}" id="house-form">
-  <label for="name">House name</label>
-  <input type="text" id="name" name="name" value="{{ form.name }}" required autocomplete="off">
+<header class="page-head">
+  <h1>Create a house</h1>
+  <p class="lede">Add the rooms, the roommates and the rent. Next you'll get a private link to send each roommate.</p>
+</header>
 
-  <label for="total_rent">Total monthly rent</label>
-  <input type="text" id="total_rent" name="total_rent" inputmode="decimal"
-         value="{{ form.total_rent }}" placeholder="e.g. 3000" required>
+<form method="post" action="{{ url_for('create_house') }}" id="house-form" class="card">
+  <section class="form-section">
+    <h2 class="section-title">The house</h2>
+    <label for="name">House name</label>
+    <input type="text" id="name" name="name" value="{{ form.name }}" placeholder="e.g. 12 Maple Street" required autocomplete="off">
 
-  <label>Rooms</label>
-  <p class="hint">Every roommate needs their own room. Extra rooms become shared space.</p>
-  <div data-list="rooms">
-    {% for r in form.rooms %}
-    <div class="row">
-      <input type="text" name="rooms" value="{{ r }}" placeholder="Room name" autocomplete="off">
-      <button type="button" class="btn secondary remove" aria-label="Remove room">&times;</button>
+    <label for="total_rent">Total monthly rent</label>
+    <div class="money">
+      <span class="prefix" aria-hidden="true">$</span>
+      <input type="text" id="total_rent" name="total_rent" inputmode="decimal"
+             value="{{ form.total_rent }}" placeholder="3000" required>
     </div>
-    {% endfor %}
-  </div>
-  <button type="button" class="btn secondary" data-add="rooms">Add room</button>
+  </section>
 
-  <label>Roommates</label>
-  <div data-list="people">
-    {% for p in form.people %}
-    <div class="row">
-      <input type="text" name="people" value="{{ p }}" placeholder="Roommate name" autocomplete="off">
-      <button type="button" class="btn secondary remove" aria-label="Remove roommate">&times;</button>
+  <section class="form-section">
+    <h2 class="section-title">Rooms and roommates</h2>
+    <p class="hint">Everyone needs a room of their own. Any extra rooms become shared space, with no rent.</p>
+    <div class="columns">
+    <fieldset>
+      <legend>Rooms</legend>
+      <div data-list="rooms">
+        {% for r in form.rooms %}
+        <div class="row">
+          <input type="text" name="rooms" value="{{ r }}" placeholder="Room name" aria-label="Room name" autocomplete="off">
+          <button type="button" class="btn secondary remove" aria-label="Remove room">&times;</button>
+        </div>
+        {% endfor %}
+      </div>
+      <button type="button" class="btn secondary add" data-add="rooms">+ Add room</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Roommates</legend>
+      <div data-list="people">
+        {% for p in form.people %}
+        <div class="row">
+          <input type="text" name="people" value="{{ p }}" placeholder="Roommate name" aria-label="Roommate name" autocomplete="off">
+          <button type="button" class="btn secondary remove" aria-label="Remove roommate">&times;</button>
+        </div>
+        {% endfor %}
+      </div>
+      <button type="button" class="btn secondary add" data-add="people">+ Add roommate</button>
+    </fieldset>
     </div>
-    {% endfor %}
-  </div>
-  <button type="button" class="btn secondary" data-add="people">Add roommate</button>
+  </section>
 
-  <label>Pricing rule</label>
-  {% for rule in RULES %}
-  <div class="choice">
-    <input type="radio" id="rule-{{ rule }}" name="rule" value="{{ rule }}"
-           {% if form.rule == rule %}checked{% endif %}>
-    <label for="rule-{{ rule }}" class="inline">{{ RULE_LABELS[rule] }}
-      <span class="hint">{{ RULE_BLURBS[rule] }}</span></label>
-  </div>
-  {% endfor %}
+  <section class="form-section">
+    <details class="advanced"{% if form.rule != DEFAULT_RULE %} open{% endif %}>
+      <summary>
+        <span class="section-title">Pricing rule</span>
+        <span class="hint">Optional. Both rules are always computed, and you can switch later.</span>
+      </summary>
+      {% for rule in RULES %}
+      <label class="option">
+        <input type="radio" name="rule" value="{{ rule }}" {% if form.rule == rule %}checked{% endif %}>
+        <span>
+          <span class="option-title">{{ RULE_LABELS[rule] }}</span>
+          <span class="hint">{{ RULE_BLURBS[rule] }}</span>
+        </span>
+      </label>
+      {% endfor %}
+    </details>
+  </section>
 
-  <p class="actions"><button type="submit" class="btn">Create house</button></p>
+  <div class="form-actions"><button type="submit" class="btn lg">Create house</button></div>
 </form>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', path='house_form.js') }}"></script>{% endblock %}
+{% block scripts %}<script src="{{ asset('house_form.js') }}"></script>{% endblock %}

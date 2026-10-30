@@ -1,58 +1,66 @@
 {% extends "base.html" %}
 {% block title %}{{ house.name }} · admin{% endblock %}
 {% block content %}
-<h1>{{ house.name }}</h1>
-<p class="hint">This is your admin page. Keep the address private; anyone with it can manage the house.</p>
+{% set submitted = house.participants|selectattr('submitted_at')|list|length %}
+<header class="page-head">
+  <p class="eyebrow">Admin</p>
+  <h1>{{ house.name }}</h1>
+  <p class="hint">This is your admin page. Keep the address private: anyone with it can manage the house.</p>
+</header>
 {% if notice %}<div class="notice">{{ notice }}</div>{% endif %}
 
-<dl class="summary">
-  <dt>Total rent</dt><dd>{{ house.total_rent|money }}</dd>
-  <dt>People</dt><dd>{{ house.m }}</dd>
-  <dt>Rooms</dt><dd>{{ house.n }}{% if house.n > house.m %} ({{ house.n - house.m }} will become shared space){% endif %}</dd>
-  <dt>Bid floor</dt><dd>{{ house.floor|money }} <span class="hint">each roommate's bids must add up to at least this</span></dd>
-  <dt>Status</dt><dd>{% if house.is_solved %}Solved{% else %}Open for bids{% endif %}</dd>
+<dl class="stats">
+  <div><dt>Total rent</dt><dd>{{ house.total_rent|money }}</dd></div>
+  <div><dt>Roommates</dt><dd>{{ house.m }}</dd></div>
+  <div><dt>Rooms</dt><dd>{{ house.n }}</dd></div>
+  <div><dt>Status</dt><dd>{% if house.is_solved %}<span class="badge ok dot">Solved</span>{% else %}<span class="badge wait dot">Open</span>{% endif %}</dd></div>
 </dl>
 
-<h2>Roommates</h2>
-<div class="scroll-x">
-<table>
-  <thead><tr><th>Name</th><th>Private bidding link</th><th>Status</th></tr></thead>
-  <tbody>
-  {% for p in house.participants %}
-    <tr>
-      <td>{{ p.name }}</td>
-      <td>
-        <div class="link-box">
-          <input type="text" readonly id="link-{{ p.id }}" value="{{ links[p.id] }}">
-          <button type="button" class="btn secondary" data-copy="link-{{ p.id }}">Copy</button>
-        </div>
-      </td>
-      <td>{% if p.submitted_at %}<span class="ok">Submitted</span>{% else %}<span class="muted">Not yet</span>{% endif %}</td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
-</div>
+{% if house.n > house.m %}{% set spare = house.n - house.m %}
+<aside class="callout">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>
+  <div><p><strong>More rooms than people.</strong>
+    {{ spare }} {{ 'room' if spare == 1 else 'rooms' }} will become shared space with no rent,
+    so each roommate's values must add up to at least {{ house.floor|money }} rather than the rent.</p></div>
+</aside>
+{% endif %}
 
-<h2>Pricing rule</h2>
-<p class="hint">Switch this at any time. Both rules are computed together, so switching is instant and never needs new bids. It sets which rents each roommate sees on their own page, and which rule the results page opens on.</p>
-<form method="post" action="{{ url_for('set_rule', admin_token=house.admin_token) }}">
-  {% for rule in RULES %}
-  <div class="choice">
-    <input type="radio" id="rule-{{ rule }}" name="rule" value="{{ rule }}"
-           {% if house.rule == rule %}checked{% endif %}>
-    <label for="rule-{{ rule }}" class="inline">{{ RULE_LABELS[rule] }}
-      {% if house.rule == rule %}<span class="ok">· in use</span>{% endif %}
-      <span class="hint">{{ RULE_BLURBS[rule] }}</span></label>
+<section class="card">
+  <div class="card-head">
+    <h2>Roommates</h2>
+    <span class="muted">{{ submitted }} of {{ house.m }} submitted</span>
   </div>
-  {% endfor %}
-  <p><button type="submit" class="btn secondary">Use this rule</button></p>
-</form>
+  <p class="hint">Send each roommate their own private link. It's where they enter their values and, later, see their room and rent.</p>
+  <div class="bleed">
+  <table class="links">
+    <thead><tr><th>Name</th><th>Private link</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for p in house.participants %}
+      <tr>
+        <td class="name">{{ p.name }}</td>
+        <td>
+          <div class="link-box">
+            <input type="text" readonly id="link-{{ p.id }}" value="{{ links[p.id] }}" aria-label="Private link for {{ p.name }}">
+            <button type="button" class="btn secondary" data-copy="link-{{ p.id }}">Copy</button>
+          </div>
+        </td>
+        <td>{% if p.submitted_at %}<span class="badge ok dot">Submitted</span>{% else %}<span class="badge wait dot">Waiting</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
 
-<h2>Compute</h2>
+<section class="card">
 {% if house.is_solved %}
-  <p>Results are ready: <a href="{{ results_url }}">{{ results_url }}</a></p>
-  <p class="hint">Share that link with the house. It shows rooms and rents only, never bids, and has a toggle for switching between the two rules.</p>
+  <h2>Results</h2>
+  <p>The split is ready. Share this link with the house: it shows rooms and rents only, never anyone's values, and can switch between the two rules.</p>
+  <div class="link-box">
+    <input type="text" readonly id="results-link" value="{{ results_url }}" aria-label="Results link">
+    <button type="button" class="btn secondary" data-copy="results-link">Copy</button>
+    <a class="btn" href="{{ results_url }}">Open</a>
+  </div>
   {% if missing %}
   <form method="post" action="{{ url_for('solve_house', admin_token=house.admin_token) }}" class="inline-form">
     <input type="hidden" name="rule" value="{{ missing[0] }}">
@@ -61,10 +69,11 @@
   </form>
   {% endif %}
   <form method="post" action="{{ url_for('reopen_house', admin_token=house.admin_token) }}" class="inline-form">
-    <button type="submit" class="btn secondary">Reopen bidding</button>
-    <span class="hint">Clears the results and lets roommates edit their bids. Existing bids are kept.</span>
+    <button type="submit" class="btn secondary">Reopen for edits</button>
+    <span class="hint">Clears the results so roommates can change their values. Their current values are kept.</span>
   </form>
 {% else %}
+  <h2>Compute the split</h2>
   <form method="post" action="{{ url_for('solve_house', admin_token=house.admin_token) }}" class="inline-form">
     <button type="submit" class="btn" {% if not house.all_submitted %}disabled{% endif %}>Compute the split</button>
     {% if not house.all_submitted %}
@@ -74,5 +83,23 @@
     {% endif %}
   </form>
 {% endif %}
+</section>
+
+<section class="card">
+  <h2>Pricing rule</h2>
+  <p class="hint">Switch this at any time. Both rules are computed together, so switching is instant and never needs new values. It sets which rents each roommate sees on their own page, and which rule the results page opens on.</p>
+  <form method="post" action="{{ url_for('set_rule', admin_token=house.admin_token) }}">
+    {% for rule in RULES %}
+    <label class="option">
+      <input type="radio" name="rule" value="{{ rule }}" {% if house.rule == rule %}checked{% endif %}>
+      <span>
+        <span class="option-title">{{ RULE_LABELS[rule] }}{% if house.rule == rule %} <span class="badge ok">In use</span>{% endif %}</span>
+        <span class="hint">{{ RULE_BLURBS[rule] }}</span>
+      </span>
+    </label>
+    {% endfor %}
+    <p class="actions"><button type="submit" class="btn secondary">Use this rule</button></p>
+  </form>
+</section>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', path='copy.js') }}"></script>{% endblock %}
+{% block scripts %}<script src="{{ asset('copy.js') }}"></script>{% endblock %}

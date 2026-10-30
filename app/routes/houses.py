@@ -7,7 +7,7 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.models import RULES, House, Participant, Room
+from app.models import DEFAULT_RULE, RULES, House, Participant, Room
 from app.templating import render
 
 router = APIRouter()
@@ -29,7 +29,7 @@ def _duplicates(names: list[str]) -> list[str]:
     return dupes
 
 
-def _form_context(name="", total_rent="", rooms=None, people=None, rule="maximin"):
+def _form_context(name="", total_rent="", rooms=None, people=None, rule=DEFAULT_RULE):
     rooms = list(rooms or [])
     people = list(people or [])
     rooms += [""] * max(0, BLANK_ROWS - len(rooms))
@@ -50,7 +50,7 @@ def create_house(
     total_rent: str = Form(""),
     rooms: list[str] = Form([]),
     people: list[str] = Form([]),
-    rule: str = Form("maximin"),
+    rule: str = Form(DEFAULT_RULE),
     db: Session = Depends(get_db),
 ):
     name = name.strip()

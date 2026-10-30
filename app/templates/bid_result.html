@@ -1,14 +1,18 @@
 {% extends "base.html" %}
 {% block title %}{{ house.name }} · your result{% endblock %}
 {% block content %}
-<h1>{{ house.name }}</h1>
-<p class="lede">Hi {{ participant.name }}. The split has been computed.</p>
+<header class="page-head">
+  <h1>{{ house.name }}</h1>
+  <p class="lede">Hi {{ participant.name }}. The split has been computed.</p>
+</header>
 {% if room is not none %}
-<dl class="summary big">
-  <dt>Your room</dt><dd>{{ room }}</dd>
-  <dt>Your rent</dt><dd>{{ rent|money }}{% if rent < -CENT_TOL %} (paid by the others){% endif %}</dd>
-</dl>
-<p class="hint">Priced with the {{ RULE_LABELS[rule] }} rule. {{ RULE_BLURBS[rule] }}</p>
+<div class="result-card">
+  <dl>
+    <div><dt>Your room</dt><dd>{{ room }}</dd></div>
+    <div><dt>Your rent</dt><dd>{{ rent|money }} <small>a month{% if rent < -CENT_TOL %} (paid by the others){% endif %}</small></dd></div>
+  </dl>
+  <p class="hint">Priced with the {{ RULE_LABELS[rule] }} rule. {{ RULE_BLURBS[rule] }}</p>
+</div>
 {% else %}
 <p>The results don't include you. Ask the house creator to check the house.</p>
 {% endif %}

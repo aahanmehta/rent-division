@@ -1,6 +1,7 @@
-<h1>{{ house.name }}</h1>
-<p class="lede">Hi {{ participant.name }}.
-  Rent is {{ house.total_rent|money }} for {{ house.m }} {{ 'person' if house.m == 1 else 'people' }}
-  across {{ house.n }} {{ 'room' if house.n == 1 else 'rooms' }}.
-  Your bids must add up to at least {{ house.floor|money }}.</p>
-<p class="hint">For reference, the average room costs {{ house.average_room_rent|money }}.</p>
+<header class="page-head">
+  <h1>{{ house.name }}</h1>
+  <p class="lede">Hi {{ participant.name }}.
+    Rent is {{ house.total_rent|money }} a month for {{ house.m }} {{ 'person' if house.m == 1 else 'people' }}
+    and {{ house.n }} {{ 'room' if house.n == 1 else 'rooms' }}:
+    {{ house.average_room_rent|money }} per person on average.</p>
+</header>

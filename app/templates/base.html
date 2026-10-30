@@ -4,15 +4,41 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Rent Division{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+  <meta name="description" content="Split the rent so nobody would rather have someone else's room at their price. Private, envy-free rent division for roommates.">
+  <meta name="theme-color" content="#0f766e">
+  {# Private links carry their token in the path; never send it to the font host. #}
+  <meta name="referrer" content="same-origin">
+  <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&display=swap">
+  <link rel="stylesheet" href="{{ asset('style.css') }}">
 </head>
 <body>
-  <header class="site"><a href="{{ url_for('landing') }}">Rent Division</a></header>
-  <main>
+  {% set active_page = active_page|default('') %}
+  <header class="site">
+    <div class="bar">
+      <a class="logo" href="{{ url_for('landing') }}">
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f766e"/><path fill="#fff" d="M6 14.2 12.4 9.08V25H6z"/><path fill="#ffb59a" d="M13.6 8.12 16 6.2l2.4 1.92V25h-4.8z"/><path fill="#fff" d="M19.6 9.08 26 14.2V25h-6.4z"/></svg>
+        Rent Division
+      </a>
+      <nav class="site" aria-label="Site">
+        <a href="{{ url_for('how_it_works') }}"{% if active_page == 'how' %} aria-current="page"{% endif %}>How it works</a>
+      </nav>
+    </div>
+  </header>
+  <main{% block main_class %}{% endblock %}>
     {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
     {% block content %}{% endblock %}
   </main>
-  {% block footer %}<footer class="site"><a href="{{ url_for('how_it_works') }}">How it works</a></footer>{% endblock %}
+  {% block footer %}
+  <footer class="site">
+    <div class="bar">
+      <span>Rent Division &middot; envy-free rent splitting</span>
+      <a href="https://github.com/aahanmehta/rent-division">Source on GitHub</a>
+    </div>
+  </footer>
+  {% endblock %}
   {% block scripts %}{% endblock %}
 </body>
 </html>

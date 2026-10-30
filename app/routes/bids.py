@@ -83,20 +83,20 @@ def submit_bids(
         return _bid_form(request, p, echo, status_code=400, error=message)
 
     if house.is_solved:
-        return reject("Bidding is closed: the split has already been computed.")
+        return reject("Values are locked: the split has already been computed.")
 
     expected = {room.id for room in house.rooms}
     if len(room_ids) != len(values) or set(echo) != expected or len(echo) != len(room_ids):
-        return reject("Please enter a bid for every room.")
+        return reject("Please enter a value for every room.")
 
     parsed: dict[int, float] = {}
     for rid, text in echo.items():
         try:
             v = float(str(text).replace(",", "").replace("$", "").strip())
         except ValueError:
-            return reject("Every bid has to be a number.")
+            return reject("Every value has to be a number.")
         if not math.isfinite(v) or v < 0:
-            return reject("Bids must be zero or more.")
+            return reject("Values must be zero or more.")
         parsed[rid] = v
 
     # Same rule as rent_division.validate_bids, applied to this one row.
@@ -104,7 +104,7 @@ def submit_bids(
     floor = house.floor
     if total < floor - TOL:
         return reject(
-            f"Your bids add up to {money(total)}, which is below the minimum "
+            f"Your values add up to {money(total)}, which is below the minimum "
             f"of {money(floor)} for this house."
         )
 

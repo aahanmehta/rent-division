@@ -1,130 +1,218 @@
 {% extends "base.html" %}
+{% set active_page = "how" %}
 {% block title %}How it works · Rent Division{% endblock %}
-{% block footer %}{% endblock %}
 {% block content %}
-<h1>How it works</h1>
-<p class="lede">
-  Every number this app produces comes from the rules below. Nothing is
-  hidden, and nothing depends on trusting the person who set up the house.
-</p>
+<header class="page-head">
+  <h1>How it works</h1>
+  <p class="lede">
+    A fair way to split rent based on what each room is truly worth to each of
+    you. Everyone writes down their real values, and the app hands out rooms
+    and rents so that nobody would rather swap.
+  </p>
+</header>
 
-<h2>The workflow</h2>
-<ol>
-  <li><strong>One person creates the house:</strong> the room names, the
-    roommate names, and the total rent.</li>
-  <li><strong>Everyone gets a private link.</strong> Each roommate's link is
-    theirs alone. Nobody can see anyone else's bids, before or after.</li>
-  <li><strong>Each roommate bids</strong> what every room is worth to them per
-    month &mdash; not what they think it costs, but what they would pay to live
-    in it.</li>
+<h2>The steps</h2>
+<ol class="steps">
+  <li><strong>One person creates the house</strong> with the rooms, the
+    roommates and the total rent.</li>
+  <li><strong>Everyone gets a private link.</strong> Nobody can see anyone
+    else's values, before or after.</li>
+  <li><strong>Each roommate writes down what every room is worth to
+    them</strong> per month.</li>
   <li><strong>The creator computes the split</strong> once everyone has
     submitted.</li>
   <li><strong>Everyone sees the result:</strong> who gets which room, and at
-    what rent. The bids stay private permanently.</li>
+    what rent. The values stay private for good.</li>
 </ol>
 
-<h2>What your bids have to add up to</h2>
+<h2>What your values add up to</h2>
 <p>
-  Bids must be zero or more, and they must total at least the <strong>bid
-  floor</strong>. For total rent <em>k</em>, <em>m</em> roommates and
-  <em>n</em> rooms:
+  Your values for all the rooms have to add up to at least the total rent.
+  With $3,000 of rent and three rooms, you might put $1,400 on the big
+  bedroom, $900 on the middle room and $700 on the box room.
 </p>
-<p class="formula">bid floor = k + 0.8 &times; (n &minus; m) &times; k / m</p>
-<p>
-  The first term is the rent itself. The second prices any spare rooms: a room
-  nobody sleeps in still has value as shared space, counted here at 80% of an
-  average room.
-</p>
-<p>
-  So for $3,000 of rent, 2 roommates and 2 rooms, there are no spare rooms and
-  your bids must total at least $3,000. Add a third room as a study, and the
-  floor rises to $3,000 + 0.8 &times; 1 &times; $1,500 = $4,200. This catches
-  people out, so it is worth saying plainly: <strong>the floor is usually
-  higher than the rent.</strong>
-</p>
-<p>
-  It is a minimum rather than an exact target on purpose. Envy comparisons
-  depend only on the <em>differences</em> between your own bids, so the total
-  just has to sit on the same scale as the rent to make people comparable.
-  Forcing an exact sum would push you to understate rooms you genuinely like.
-</p>
+
+<aside class="callout" id="spare-rooms">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>
+  <div>
+    <h3>More rooms than people?</h3>
+    <p>
+      The extra rooms become shared space: nobody is assigned one, and they
+      carry no rent. You should still write down how much you value every
+      room. It's the one case where your values have to add up to more than
+      the rent: each spare room adds 50% of an average room to the minimum.
+    </p>
+    <p class="formula">minimum = rent + 0.5 &times; spare rooms &times; average room</p>
+    <p>
+      The extra keeps your values for the rooms people actually live in on the
+      same scale as the rent, which makes it unlikely that anyone pays more
+      for their room than they said it was worth. It can't rule that out
+      completely.
+    </p>
+    <p>
+      The average room is the rent divided by the number of roommates. So with
+      $3,000 of rent, 2 roommates and 3 rooms, the average room is $1,500 and
+      the minimum is $3,000 + 0.5 &times; $1,500 = $3,750. Which room ends up
+      shared comes out of Step 1 below: it's whichever room is left once
+      everyone has been placed.
+    </p>
+  </div>
+</aside>
 
 <h2>Step 1: who gets which room</h2>
 <p>
-  The app picks the assignment of roommates to rooms that maximizes the total
-  of the winners' own bids &mdash; a maximum-weight matching. Intuitively, it
-  puts people in the rooms they collectively want most.
+  The app picks the assignment that makes the winners' own values add up to
+  as much as possible (a maximum-weight matching). Intuitively, it puts people
+  in the rooms they collectively want most. Take three roommates splitting
+  $3,000:
 </p>
+<div class="card flush">
+<table class="example">
+  <thead>
+    <tr><th>Values</th><th class="num">Big bedroom</th><th class="num">Middle room</th><th class="num">Box room</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Alice</td><td class="num pick">$1,400</td><td class="num">$900</td><td class="num">$700</td></tr>
+    <tr><td>Bob</td><td class="num">$1,100</td><td class="num pick">$1,200</td><td class="num">$700</td></tr>
+    <tr><td>Charlie</td><td class="num">$1,000</td><td class="num">$1,000</td><td class="num pick">$1,000</td></tr>
+  </tbody>
+</table>
+</div>
 <p>
-  If there are more rooms than roommates, the <em>n</em> &minus; <em>m</em>
-  rooms nobody is assigned become <strong>common space</strong>. They carry no
-  rent and sit outside every comparison below.
+  Alice gets the big bedroom, Bob the middle room and Charlie the box room.
+  Those three values add up to $3,600, more than any other arrangement.
 </p>
 
 <h2>Step 2: what each room costs</h2>
 <p>
-  Prices must do two things at once: add up to exactly the total rent, and
-  leave nobody envious. <strong>Envy-free</strong> has a precise meaning here:
+  The rents have to add up to exactly the total rent and leave nobody
+  envious. <strong>Envy-free</strong> has a precise meaning here:
 </p>
 <p class="formula">
-  (your bid for your room) &minus; (your rent)
+  (your value for your room) &minus; (your rent)
   &nbsp;&ge;&nbsp;
-  (your bid for their room) &minus; (their rent)
+  (your value for their room) &minus; (their rent)
 </p>
 <p>
-  for every other roommate. In words: given the final prices, you would not
-  rather have anyone else's room at their rent. Note this is judged entirely
-  by <em>your own</em> bids &mdash; you never have to accept someone else's
-  opinion of what a room is worth.
+  for every other roommate. In words: at the final rents, you would not rather
+  have anyone else's room at their rent. It's judged entirely by
+  <em>your own</em> values, so you never have to accept someone else's
+  opinion of what a room is worth. How far the left side beats the right is
+  your <strong>slack</strong> toward that roommate.
 </p>
 <p>
-  Usually many price vectors satisfy this. Two rules pick one:
+  In the example, the default rule charges Alice $1,200, Bob $1,025 and
+  Charlie $775. Here is the check from Alice's side:
 </p>
+<div class="card flush">
 <table>
+  <thead>
+    <tr><th>Room</th><th class="num">Alice's value</th><th class="num">Rent</th><th class="num">Alice's gain</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Big bedroom <span class="badge brand">Alice's</span></td><td class="num">$1,400</td><td class="num">$1,200</td><td class="num ok">+$200</td></tr>
+    <tr><td>Middle room</td><td class="num">$900</td><td class="num">$1,025</td><td class="num bad">&minus;$125</td></tr>
+    <tr><td>Box room</td><td class="num">$700</td><td class="num">$775</td><td class="num bad">&minus;$75</td></tr>
+  </tbody>
+</table>
+</div>
+<p>
+  Alice comes out $200 ahead in the big bedroom and behind in either of the
+  others, so Alice wouldn't swap. The same check passes for Bob and Charlie.
+</p>
+<p>Usually many sets of rents pass this test. Two rules choose one:</p>
+<div class="card flush">
+<table class="rules">
   <thead>
     <tr><th>Rule</th><th>What it maximizes</th></tr>
   </thead>
   <tbody>
     <tr>
+      <td><strong>Lexislack</strong> <span class="badge brand">Default</span></td>
+      <td>The smallest slack, then the next smallest, and so on. This is the
+        robust rule (Peters, Procaccia and Zhu, 2022); it puts the split as
+        far from envy as it can get.</td>
+    </tr>
+    <tr>
       <td><strong>Maximin</strong></td>
       <td>The utility of the worst-off person. This is Spliddit's rule
         (Gal, Mash, Procaccia and Zick, 2017).</td>
     </tr>
-    <tr>
-      <td><strong>Lexislack</strong></td>
-      <td>The smallest pairwise slack, then the next smallest, and so on. This
-        is the robust rule (Peters, Procaccia and Zhu, 2022); it puts the
-        split as far from envy as it can get.</td>
-    </tr>
   </tbody>
 </table>
+</div>
 <p>
-  Both are linear programs, and both draw from the same envy-free set &mdash;
-  they only disagree about which point in it to choose. Computing runs both
-  and stores both, so the results page can switch between them without
-  recomputing.
+  Both are linear programs, and both choose from the same envy-free rents;
+  they only disagree about which one to pick. In the example, Maximin would
+  charge $1,200, $1,000 and $800 instead. Computing runs both and stores both,
+  so the creator can switch rules at any time and the results page can compare
+  them without recomputing.
 </p>
 
-<h2>Two things that surprise people</h2>
+<h2>Why Lexislack is the default</h2>
 <p>
-  <strong>Negative rents are legitimate.</strong> If a room is bad enough that
-  nobody wants it, the only envy-free price may be below zero, with the other
-  roommates covering the difference. The math is not broken; the room is just
-  genuinely worse than free.
+  Lexislack comes from
+  <a href="https://papers.neurips.cc/paper_files/paper/2022/file/5a1a10c2c2c9b9af1514687bc24b8f3d-Paper-Conference.pdf"><em>Robust Rent Division</em></a>
+  by Dominik Peters, Ariel Procaccia and David Zhu (NeurIPS 2022). It starts
+  from an honest observation: nobody knows exactly what a room is worth to
+  them. You saw it once, maybe for ten minutes, and now you're putting a
+  dollar figure on it. If the rents only just pass the envy test, a small
+  error in someone's numbers can mean that, once they move in, they would
+  rather have had another room.
 </p>
 <p>
-  <strong>The minimum slack is a robustness measure.</strong> The results page
-  reports it as the amount any one person's bids could shift before envy
-  appears. A large number means the split is comfortable. A number near zero
-  means somebody is right on the edge of preferring another room.
+  So instead of settling for any envy-free rents, Lexislack picks the ones
+  that stay envy-free under the largest possible change in anyone's values.
+  It looks at every person's slack toward every other room and makes the
+  smallest one as large as it can. Holding that, it makes the second smallest
+  as large as it can, then the third, and so on. That ordering is the
+  <em>lexi</em> in the name: like a dictionary comparing words letter by
+  letter, it compares rent splits slack by slack, smallest first.
+</p>
+<p>
+  The results page reports the smallest slack as a robustness measure: how
+  far any one person's values could shift before envy appears. It's $250 in
+  the example, against $200 under Maximin. A large number means the split is
+  comfortable. A number near zero means somebody is right on the edge of
+  preferring another room.
+</p>
+<p>
+  The paper also covers values that are uncertain in a probabilistic sense,
+  and shows how to find rents that are as likely as possible to be envy-free.
+  This app uses the core rule.
+</p>
+
+<h2>Why it doesn't pay to lie</h2>
+<p>
+  <strong>The guarantee covers the numbers you enter.</strong> Write down your
+  true values and, by your own standard, you won't envy anyone. Write down
+  something else and the guarantee protects a made-up person instead of you:
+  you could end up overpaying for a room, or losing the one you actually
+  wanted.
+</p>
+<p>
+  <strong>Gaming it takes information you don't have.</strong> Everyone
+  else's values are private, before and after. To come out ahead by shading
+  your numbers, you'd have to guess how everyone else shaded theirs, and a
+  wrong guess is how you lose the big bedroom to someone who wanted it less.
+</p>
+<p>
+  <strong>Your numbers don't have to be perfect.</strong> Lexislack leaves as
+  much room for error as it can, so honest but rough values are fine.
+</p>
+<p>
+  To be precise: no envy-free method can rule out manipulation in every
+  case. Someone who somehow knew everyone else's exact numbers could
+  sometimes shave a little off their rent. Without that, your true values are
+  the safest thing to enter.
 </p>
 
 <h2>The code</h2>
 <p>
   The solver is a single file, <code>rent_division.py</code>, and it checks its
-  own answers: every solution is verified envy-free before you see it. The
-  source is on <a href="https://github.com/aahanmehta/rent-division">GitHub</a>.
+  own answers: every split is verified envy-free before you see it. The source
+  is on <a href="https://github.com/aahanmehta/rent-division">GitHub</a>.
 </p>
 
-<p class="actions"><a class="btn" href="{{ url_for('new_house') }}">Create a house</a></p>
+<p class="actions"><a class="btn lg" href="{{ url_for('new_house') }}">Create a house</a></p>
 {% endblock %}

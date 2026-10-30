@@ -1,14 +1,18 @@
 {% extends "base.html" %}
 {% block title %}{{ house.name }} · results{% endblock %}
 {% block content %}
-<h1>{{ house.name }}</h1>
+<header class="page-head">
+  <p class="eyebrow">Results</p>
+  <h1>{{ house.name }}</h1>
+  {% if not shown %}
+  <p class="lede">No results yet. The house creator hasn't computed the split.</p>
+  {% else %}
+  <p class="lede">Total rent {{ house.total_rent|money }}, {{ house.m }} people, {{ house.n }} rooms.</p>
+  {% endif %}
+</header>
 
-{% if not shown %}
-<p class="lede">No results yet. The house creator hasn't computed the split.</p>
-{% else %}
+{% if shown %}
 {% set primary = results[shown[0]] %}
-<p class="lede">Total rent {{ house.total_rent|money }}, {{ house.m }} people, {{ house.n }} rooms.</p>
-
 {% if shown|length > 1 %}
 <div class="rule-toggle" role="group" aria-label="Which pricing rule to show">
   {% for rule in shown %}
@@ -19,7 +23,7 @@
 {% endif %}
 
 <div id="results-panel" data-default="{{ house.rule }}">
-<div class="scroll-x">
+<div class="card flush">
 <table>
   <thead>
     <tr>
@@ -61,24 +65,27 @@
 </table>
 </div>
 
+{% set home_icon %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>{% endset %}
 {% if shown|length == 1 or same_assignment %}
   {% if primary.leftover %}
-  <p><strong>Common space (no rent):</strong> {{ primary.leftover|join(', ') }}</p>
+  <p class="shared-space">{{ home_icon }}<span><strong>Shared space (no rent):</strong> {{ primary.leftover|join(', ') }}</span></p>
   {% endif %}
 {% else %}
   {% for rule in shown %}{% if results[rule].leftover %}
-  <p class="col-{{ rule }}"><strong>Common space (no rent) under {{ RULE_LABELS[rule] }}:</strong> {{ results[rule].leftover|join(', ') }}</p>
+  <p class="shared-space col-{{ rule }}">{{ home_icon }}<span><strong>Shared space (no rent) under {{ RULE_LABELS[rule] }}:</strong> {{ results[rule].leftover|join(', ') }}</span></p>
   {% endif %}{% endfor %}
 {% endif %}
 
 <h2>How the rents were chosen</h2>
+<div class="rule-notes">
 {% for rule in shown %}
 <p class="col-{{ rule }}"><strong>{{ RULE_LABELS[rule] }}{% if rule == house.rule %} (this house's rule){% endif %}.</strong>
   {{ RULE_BLURBS[rule] }}
   {{ slack_note(results[rule].min_slack) }}</p>
 {% endfor %}
 </div>
+</div>
 <p class="hint">Envy-free means nobody would rather have someone else's room at that person's rent. Negative rents are legitimate: a room nobody wants much can carry a negative price that the others cover. <a href="{{ url_for('how_it_works') }}">How this was computed</a>.</p>
 {% endif %}
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', path='rule_toggle.js') }}"></script>{% endblock %}
+{% block scripts %}<script src="{{ asset('rule_toggle.js') }}"></script>{% endblock %}

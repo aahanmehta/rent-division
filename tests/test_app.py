@@ -11,6 +11,11 @@ PAPER_BIDS = {
 }
 
 
+def text(html):
+    """Collapse whitespace so copy checks don't depend on template line breaks."""
+    return " ".join(html.split())
+
+
 def paper_house(client, rule="maximin"):
     admin = create_house(client, "Paper house", 1000, PAPER_ROOMS, PAPER_PEOPLE, rule)
     tokens = dict(zip(PAPER_PEOPLE, participant_tokens(client, admin)))
@@ -123,7 +128,7 @@ def test_five_people_six_rooms(client):
         assert all(s["slack"] >= -1e-6 for s in p["slacks"])
 
     html = client.get(f"/r/{admin}").text
-    assert "Common space (no rent)" in html and "R6" in html
+    assert "Shared space (no rent)" in html and "R6" in html
 
 
 def test_token_never_exposes_other_bids(client):
@@ -243,17 +248,20 @@ def test_rule_switch_works_before_any_bids(client):
     assert client.post(f"/h/{admin}/rule", data={"rule": "lexislack"},
                        follow_redirects=False).status_code == 303
     html = client.get(f"/h/{admin}").text
-    assert re.search(r"Lexislack\s*<span class=\"ok\">· in use</span>", html)
-    assert not re.search(r"Maximin\s*<span class=\"ok\">· in use</span>", html)
+    assert re.search(r'Lexislack\s*<span class="badge ok">In use</span>', html)
+    assert not re.search(r'Maximin\s*<span class="badge ok">In use</span>', html)
 
 
 def test_how_it_works_page_documents_the_rules(client):
     html = client.get("/how-it-works").text
-    # The bid floor is the formula people trip over, so it must be stated.
-    assert "bid floor = k + 0.8" in html
+    # The spare-room minimum is the formula people trip over, so it must be
+    # stated, but as an aside: it only applies with more rooms than people.
+    aside = re.search(r"<aside[^>]*>(.*?)</aside>", html, re.S)
+    assert aside and "More rooms than people?" in aside.group(1)
+    assert "minimum = rent + 0.5" in aside.group(1)
     for rule in ("Maximin", "Lexislack"):
         assert rule in html
-    # Reachable from the landing page and from every page's footer.
+    # Reachable from the landing page and from every page's header.
     assert "/how-it-works" in client.get("/").text
 
 
@@ -268,5 +276,81 @@ def test_how_it_works_is_linked_from_results(client):
 def test_how_it_works_is_linked_exactly_once_per_page(client):
     for path in ("/", "/how-it-works"):
         html = client.get(path).text
-        body = html.split("<body>", 1)[1]
-        assert body.count(">How it works<") == 1, f"{path} links it twice"
+        body = html.split("<body", 1)[1]
+        assert body.count('/how-it-works"') == 1, f"{path} links it twice"
+
+
+def test_lexislack_is_the_default_rule(client):
+    form = client.get("/new").text
+    assert re.search(r'value="lexislack"\s*checked', form)
+    assert not re.search(r'value="maximin"\s*checked', form)
+
+    # A house created without naming a rule gets lexislack.
+    r = client.post("/houses", data={"name": "Default", "total_rent": "1000",
+                                     "rooms": PAPER_ROOMS, "people": PAPER_PEOPLE},
+                    follow_redirects=False)
+    assert r.status_code == 303
+    admin = r.headers["location"].rsplit("/h/", 1)[1]
+    assert re.search(r'Lexislack\s*<span class="badge ok">In use</span>',
+                     client.get(f"/h/{admin}").text)
+
+
+def test_bid_page_asks_for_values(client):
+    _, tokens = paper_house(client)
+    html = text(client.get(f"/b/{tokens['Alice']}").text)
+    assert "Write down what you would value each room at" in html
+    assert "fair rent" not in html
+    # As many rooms as people: the minimum is just the rent, and spare
+    # rooms never come up.
+    assert "at least $1,000, the total rent" in html
+    assert "shared space" not in html
+
+
+def test_spare_room_explained_only_when_there_is_one(client):
+    admin = create_house(client, "Spare", 3000, ["A", "B", "C", "D"],
+                         ["x", "y", "z"], "lexislack")
+    html = text(client.get(f"/b/{participant_tokens(client, admin)[0]}").text)
+    # Floor is 3000 + 0.5 * 1 * 1000.
+    assert "more rooms than people" in html
+    assert "at least $3,500." in html
+    assert "the rent plus $500 for the spare room" in html
+    assert "More rooms than people" in client.get(f"/h/{admin}").text
+
+
+def test_old_houses_use_the_current_spare_room_factor(client):
+    # Houses created before the switch to 50% stored 0.8; it must be ignored.
+    admin = create_house(client, "Old", 3000, ["A", "B", "C", "D"],
+                         ["x", "y", "z"], "lexislack")
+    from app import db
+    from app.models import House
+    with db.SessionLocal() as s:
+        s.query(House).filter_by(admin_token=admin).one().factor = 0.8
+        s.commit()
+    html = text(client.get(f"/b/{participant_tokens(client, admin)[0]}").text)
+    assert "at least $3,500." in html
+
+
+def test_how_it_works_example_is_real_output(client):
+    """The worked example on How it works and the landing page is quoted
+    from the solver; recompute it so the copy can't drift from the math."""
+    rooms = ["Big bedroom", "Middle room", "Box room"]
+    admin = create_house(client, "Example", 3000, rooms, PAPER_PEOPLE, "lexislack")
+    values = [[1400, 900, 700], [1100, 1200, 700], [1000, 1000, 1000]]
+    for tok, row in zip(participant_tokens(client, admin), values):
+        submit(client, tok, row)
+    assert solve(client, admin).status_code == 303
+
+    lex, mm = payload(admin, "lexislack"), payload(admin, "maximin")
+    assert lex["assignment"] == dict(zip(PAPER_PEOPLE, rooms))
+    assert [round(r["rent"], 6) for r in lex["rows"]] == [1200, 1025, 775]
+    assert [round(r["rent"], 6) for r in mm["rows"]] == [1200, 1000, 800]
+    assert abs(lex["min_slack"] - 250) < 1e-6
+    assert abs(mm["min_slack"] - 200) < 1e-6
+
+    how = text(client.get("/how-it-works").text)
+    assert "charges Alice $1,200, Bob $1,025 and Charlie $775" in how
+    assert "charge $1,200, $1,000 and $800 instead" in how
+    assert "$250 in the example, against $200 under Maximin" in how
+    landing = client.get("/").text
+    for rent in ("$1,200", "$1,025", "$775"):
+        assert rent in landing

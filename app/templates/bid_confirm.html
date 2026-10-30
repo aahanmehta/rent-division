@@ -1,15 +1,18 @@
 {% extends "base.html" %}
-{% block title %}{{ house.name }} · bids received{% endblock %}
+{% block title %}{{ house.name }} · values received{% endblock %}
 {% block content %}
 {% include "_bid_header.html" %}
-<p class="ok"><strong>Your bids are in.</strong> You can change them until the house creator computes the split.</p>
+<div class="success" role="status"><strong>Your values are in.</strong> You can change them until the house creator computes the split.</div>
+<div class="card flush">
 <table>
-  <thead><tr><th>Room</th><th class="num">Your bid</th></tr></thead>
+  <thead><tr><th>Room</th><th class="num">Your value</th></tr></thead>
   <tbody>
   {% for room, value in rows %}
     <tr><td>{{ room.name }}</td><td class="num">{{ value|money }}</td></tr>
   {% endfor %}
+    <tr class="total"><td>Total</td><td class="num">{{ rows|sum(attribute=1)|money }}</td></tr>
   </tbody>
 </table>
-<p><a class="btn secondary" href="{{ url_for('bid_page', token=participant.token) }}?edit=1">Edit bids</a></p>
+</div>
+<p class="actions"><a class="btn secondary" href="{{ url_for('bid_page', token=participant.token) }}?edit=1">Edit values</a></p>
 {% endblock %}

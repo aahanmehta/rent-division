@@ -1,4 +1,4 @@
-// Live running total and remaining-to-floor counter on the bid form.
+// Live running total, progress meter and remaining-to-floor counter on the bid form.
 (function () {
   var form = document.getElementById('bid-form');
   if (!form) return;
@@ -6,6 +6,7 @@
   var inputs = Array.prototype.slice.call(form.querySelectorAll('input[name="values"]'));
   var totalEl = document.getElementById('total');
   var remEl = document.getElementById('remaining');
+  var meter = document.getElementById('meter');
   var submit = document.getElementById('submit');
 
   function fmt(n) {
@@ -28,6 +29,8 @@
       remEl.textContent = 'Minimum met';
       remEl.className = 'ok';
     }
+    meter.style.width = (floor > 0 ? Math.min(100, total / floor * 100) : 100) + '%';
+    meter.parentNode.classList.toggle('met', remaining <= 0.005);
     submit.disabled = !(valid && remaining <= 0.005);
   }
 

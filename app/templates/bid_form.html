@@ -1,27 +1,45 @@
 {% extends "base.html" %}
-{% block title %}{{ house.name }} · your bids{% endblock %}
+{% block title %}{{ house.name }} · your values{% endblock %}
 {% block content %}
 {% include "_bid_header.html" %}
-<p>What is a fair rent for each room? For any room you'd least want, think about what it's worth as shared space.</p>
 
 <form method="post" action="{{ url_for('submit_bids', token=participant.token) }}"
-      id="bid-form" data-floor="{{ house.floor }}">
+      id="bid-form" class="card" data-floor="{{ house.floor }}">
+  <h2>Write down what you would value each room at</h2>
+  <p class="muted">Your values need to add up to at least {{ house.floor|money }}{% if house.n == house.m %}, the total rent{% endif %}.</p>
+
+  {% if house.n > house.m %}{% set spare = house.n - house.m %}
+  <div class="callout">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>
+    <div><p><strong>There are more rooms than people.</strong>
+      {{ spare }} {{ 'room' if spare == 1 else 'rooms' }} will become shared space with no rent.
+      Still write down how much you value every room. The minimum is the rent plus
+      {{ (house.floor - house.total_rent)|money }} for the spare {{ 'room' if spare == 1 else 'rooms' }}.</p></div>
+  </div>
+  {% endif %}
+
   <div class="bid-rows">
   {% for room, value in rows %}
     <div class="bid-row">
       <label for="bid-{{ room.id }}">{{ room.name }}</label>
       <input type="hidden" name="room_ids" value="{{ room.id }}">
-      <input type="number" id="bid-{{ room.id }}" name="values" value="{{ value }}"
-             min="0" step="0.01" inputmode="decimal" placeholder="0" required>
+      <div class="money">
+        <span class="prefix" aria-hidden="true">$</span>
+        <input type="number" id="bid-{{ room.id }}" name="values" value="{{ value }}"
+               min="0" step="0.01" inputmode="decimal" placeholder="0" required>
+      </div>
     </div>
   {% endfor %}
   </div>
 
   <div class="totals">
-    <div><span class="muted">Total</span> <strong id="total">$0</strong></div>
-    <div id="remaining" class="bad">{{ house.floor|money }} more to reach the minimum</div>
-    <button type="submit" class="btn" id="submit">Submit bids</button>
+    <div class="meter" aria-hidden="true"><span id="meter"></span></div>
+    <div class="totals-row">
+      <div><span class="muted">Total</span> <strong id="total">$0</strong></div>
+      <div id="remaining" class="bad" aria-live="polite">{{ house.floor|money }} more to reach the minimum</div>
+      <button type="submit" class="btn" id="submit">Submit values</button>
+    </div>
   </div>
 </form>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', path='bid.js') }}"></script>{% endblock %}
+{% block scripts %}<script src="{{ asset('bid.js') }}"></script>{% endblock %}

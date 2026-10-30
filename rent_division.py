@@ -23,7 +23,7 @@ from itertools import permutations
 import numpy as np
 from scipy.optimize import linear_sum_assignment, linprog
 
-FACTOR = 0.8
+FACTOR = 0.5
 TOL = 1e-6
 
 

@@ -25,7 +25,7 @@ def bid_matrix(house: House) -> tuple[list[list[float]], list[str], list[str]]:
     for p in people:
         by_room = p.bid_by_room()
         if p.submitted_at is None or any(r.id not in by_room for r in rooms):
-            raise SolverError(f"{p.name} hasn't submitted bids yet.")
+            raise SolverError(f"{p.name} hasn't submitted values yet.")
         V.append([float(by_room[r.id]) for r in rooms])
     return V, [p.name for p in people], [r.name for r in rooms]
 
